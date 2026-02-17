@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shipping Charge Estimator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding: 30px;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        input, select, button {
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .result {
+            margin-top: 10px;
+            background: #eef2f7;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Shipping Charge Estimator</h1>
+
+<!-- API 1 -->
+<div class="card">
+    <h2>1️⃣ Get Nearest Warehouse</h2>
+    <input type="number" id="sellerId1" placeholder="Enter Seller ID">
+    <button onclick="getNearestWarehouse()">Get Warehouse</button>
+    <div id="result1" class="result"></div>
+</div>
+
+<!-- API 2 -->
+<div class="card">
+    <h2>2️⃣ Get Shipping Charge</h2>
+    <input type="number" id="warehouseId" placeholder="Warehouse ID">
+    <input type="number" id="customerId2" placeholder="Customer ID">
+    <select id="deliverySpeed2">
+        <option value="standard">Standard</option>
+        <option value="express">Express</option>
+    </select>
+    <button onclick="getShippingCharge()">Calculate Shipping</button>
+    <div id="result2" class="result"></div>
+</div>
+
+<!-- API 3 -->
+<div class="card">
+    <h2>3️⃣ Combined Shipping Calculation</h2>
+    <input type="number" id="sellerId3" placeholder="Seller ID">
+    <input type="number" id="customerId3" placeholder="Customer ID">
+    <select id="deliverySpeed3">
+        <option value="standard">Standard</option>
+        <option value="express">Express</option>
+    </select>
+    <button onclick="calculateShipping()">Calculate</button>
+    <div id="result3" class="result"></div>
+</div>
+
+<script>
+
+async function getNearestWarehouse() {
+    const sellerId = document.getElementById("sellerId1").value;
+
+    const response = await fetch(`http://localhost:3000/api/v1/warehouse/nearest?sellerId=${sellerId}`);
+    const data = await response.json();
+
+    document.getElementById("result1").innerText = JSON.stringify(data, null, 2);
+}
+
+async function getShippingCharge() {
+    const warehouseId = document.getElementById("warehouseId").value;
+    const customerId = document.getElementById("customerId2").value;
+    const deliverySpeed = document.getElementById("deliverySpeed2").value;
+
+    const response = await fetch(`http://localhost:3000/api/v1/shipping-charge?warehouseId=${warehouseId}&customerId=${customerId}&deliverySpeed=${deliverySpeed}`);
+    const data = await response.json();
+
+    document.getElementById("result2").innerText = JSON.stringify(data, null, 2);
+}
+
+async function calculateShipping() {
+    const sellerId = document.getElementById("sellerId3").value;
+    const customerId = document.getElementById("customerId3").value;
+    const deliverySpeed = document.getElementById("deliverySpeed3").value;
+
+    //  DEBUG LOGS
+    console.log("Seller ID:", sellerId);
+    console.log("Customer ID:", customerId);
+    console.log("Delivery Speed:", deliverySpeed);
+
+    const response = await fetch(
+        "http://localhost:3000/api/v1/shipping-charge/calculate",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                sellerId: Number(sellerId),
+                customerId: Number(customerId),
+                deliverySpeed: deliverySpeed
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    console.log("Backend Response:", data); //  VERY IMPORTANT
+
+    document.getElementById("result3").innerText =
+        JSON.stringify(data, null, 2);
+}
+
+</script>
+
+</body>
+</html>
